@@ -20,16 +20,23 @@ that previously relied on the extra packages in the SciPy base image.
 
 ```sh
 docker build --platform linux/amd64 --tag classroom:local .
-cid=$(docker run --platform linux/amd64 --network=none --detach \
-  --workdir /home/jovyan/work -e OMP_NUM_THREADS=1 \
-  -e OPENBLAS_NUM_THREADS=1 -e MPLBACKEND=Agg classroom:local)
-trap 'docker rm --force "$cid" >/dev/null' EXIT
-docker exec -i "$cid" /opt/jupyter/bin/python - < verify_notebook.py
+bash check-image.sh classroom:local
 ```
+
+The offline image includes Git for local version control and curl for editor
+setup. SSH, wget and sudo are absent. The student can write to the workspace
+and home directory. The shared Python environments are read-only to students.
 
 The build checks both kernels with small models and renders AutoViz charts.
 The final check starts the server, connects to both registered kernels and
-executes the notebook included in the image. Keep the Windows installer on
+executes the notebook included in the image. It checks access to the server
+with and without a short-lived token. The check requires Docker, Bash, Python 3
+and jq. Allow space for a temporary export of the built image. Trivy downloads
+its vulnerability database after the offline tests. Publication stops if a
+critical finding appears, a high finding has a fix, the package inventory is
+missing, or a test fails. The release job pushes the exact build it checked.
+
+Keep the Windows installer on
 its current digest until the reviewed image is published and a clean Windows
 VM has passed the installation and offline checks.
 

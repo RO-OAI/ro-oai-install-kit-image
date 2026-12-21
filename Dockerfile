@@ -6,13 +6,11 @@ ENV NB_USER=jovyan NB_UID=1000 NB_GID=100 HOME=/home/jovyan \
     LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
 # Classroom machines use preinstalled, audited tools even when offline.
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends git openssh-client curl wget unzip zip sudo libgomp1 tini \
+    && apt-get install -y --no-install-recommends git curl unzip zip libgomp1 tini \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip uninstall -y pip && rm -rf /usr/local/lib/python*/ensurepip \
     && useradd --create-home --uid "$NB_UID" --gid "$NB_GID" --shell /bin/bash "$NB_USER" \
-    && install -d -o "$NB_UID" -g "$NB_GID" "$HOME/work" \
-    && echo "$NB_USER ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$NB_USER \
-    && chmod 0440 /etc/sudoers.d/$NB_USER
+    && install -d -o "$NB_UID" -g "$NB_GID" "$HOME/work"
 WORKDIR /home/jovyan
 
 # fastText ships as source. Keep compilers and the resolver out of the notebook.
