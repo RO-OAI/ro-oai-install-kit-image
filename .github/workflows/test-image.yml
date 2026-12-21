@@ -1,0 +1,27 @@
+name: Check the offline classroom image
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the classroom image
+        run: docker build --platform linux/amd64 --tag classroom:pr .
+      - name: Start Jupyter and run the notebook without network access
+        run: |
+          set -euo pipefail
+          cid="$(docker run --network=none --detach --workdir /home/jovyan/work \
+            -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 -e MPLBACKEND=Agg classroom:pr)"
+          trap 'docker rm --force "$cid" >/dev/null' EXIT
+          docker exec -i "$cid" /opt/jupyter/bin/python - < verify_notebook.py

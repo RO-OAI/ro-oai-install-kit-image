@@ -1,0 +1,38 @@
+--- a/setup.py
++++ b/setup.py
+@@ -83 +83 @@
+-            "-O0 -fno-inline -fprofile-arcs -pthread -march=native"
++            "-O0 -fno-inline -fprofile-arcs -pthread -march=x86-64"
+@@ -85 +85 @@
+-            else "-O3 -funroll-loops -pthread -march=native"
++            else "-O3 -funroll-loops -pthread -march=x86-64"
+--- a/src/densematrix.h
++++ b/src/densematrix.h
+@@ -29 +29 @@
+-  void uniformThread(real, int, int32_t);
++  void uniformThread(real, int, int32_t, unsigned int);
+--- a/src/densematrix.cc
++++ b/src/densematrix.cc
+@@ -38 +38 @@
+-void DenseMatrix::uniformThread(real a, int block, int32_t seed) {
++void DenseMatrix::uniformThread(real a, int block, int32_t seed, unsigned int blocks) {
+@@ -41 +41 @@
+-  int64_t blockSize = (m_ * n_) / 10;
++  int64_t blockSize = (m_ * n_ + blocks - 1) / blocks;
+@@ -53 +53 @@
+-      threads.push_back(std::thread([=]() { uniformThread(a, i, seed); }));
++      threads.push_back(std::thread([=]() { uniformThread(a, i, seed, thread); }));
+@@ -60 +60 @@
+-    uniformThread(a, 0, seed);
++    uniformThread(a, 0, seed, 1);
+--- a/python/fasttext_module/fasttext/FastText.py
++++ b/python/fasttext_module/fasttext/FastText.py
+@@ -41 +41 @@
+-        return np.array(y_scores, copy=False), np.array(y_true, copy=False)
++        return np.asarray(y_scores), np.asarray(y_true)
+@@ -56 +56 @@
+-        return np.array(precision, copy=False), np.array(recall, copy=False)
++        return np.asarray(precision), np.asarray(recall)
+@@ -239 +239 @@
+-            return labels, np.array(probs, copy=False)
++            return labels, np.asarray(probs)
