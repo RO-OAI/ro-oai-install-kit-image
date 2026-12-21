@@ -1,0 +1,22 @@
+name: Check the offline classroom image
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the classroom image
+        run: docker build --platform linux/amd64 --tag classroom:pr .
+      - name: Check the notebook and scan the final image
+        run: bash check-image.sh classroom:pr

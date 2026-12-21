@@ -1,0 +1,6 @@
+autoviz==0.1.905
+ipykernel==7.4.0
+# pandas-dq still calls DataFrame.applymap.
+pandas<3
+# AutoViz requires XGBoost < 1.7.
+xgboost==1.6.2
